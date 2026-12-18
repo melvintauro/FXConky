@@ -1,18 +1,11 @@
 package fxconky;
 
 import org.apache.poi.EncryptedDocumentException;
-
-//Path path = Paths.get(System.getProperty("user.dir")+"/CURRENCY.XLSX");
-
-
 import org.apache.poi.ss.usermodel.*;
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
-import java.net.URISyntaxException;
-import java.net.URL;
-import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -21,16 +14,16 @@ public class ExcelCellReader {
 	
     public static  void fillMap() {
     	    	
-    	
+    	//Path path = Paths.get(System.getProperty("user.dir")+"/CURRENCY.XLSX");
     		String filePath = Paths.get(System.getProperty("user.dir")+"/CURRENCY.xlsm").toString();
     	  	
-        // Define zero-indexed targets (e.g., Row 1, Column 0 is cell A2)
+        // Define zero-indexed targets (e.g., Row 1, Column 1 is cell B2)
      int targetColumnIndex =1;
      
     // try (InputStream is = getClass().getResourceAsStream("/data/CURRENCY.xlsm");Workbook workbook = WorkbookFactory.create(is)) {  
     	 try (Workbook workbook = WorkbookFactory.create(new File(filePath))) { 
     	 
-    	 for (int targetRowIndex = 1; targetRowIndex<8;targetRowIndex++) {
+    	 for (int targetRowIndex = 1; targetRowIndex<14;targetRowIndex++) {
     	   			       			      
 					        	// Get the first sheet (index 0)
 					            Sheet sheet = workbook.getSheetAt(0);
@@ -68,14 +61,19 @@ public class ExcelCellReader {
      * Helper method to safely read cell content based on its type.
      */
     private static String getCellValueAsString(Cell cell) {
+    	
         switch (cell.getCellType()) {
             case STRING:
                 return cell.getStringCellValue();
             case NUMERIC:
                 if (DateUtil.isCellDateFormatted(cell)) {
-                    return cell.getDateCellValue().toString();
+               //     return cell.getDateCellValue().toString();
+                	return cell.getDateCellValue().toInstant()
+                            .atZone(ZoneId.systemDefault())
+                            .toLocalTime().toString();
                 }
-                return String.valueOf(cell.getNumericCellValue());
+               
+                return String.format("%.2f",cell.getNumericCellValue());
             case BOOLEAN:
                 return String.valueOf(cell.getBooleanCellValue());
             case FORMULA:
